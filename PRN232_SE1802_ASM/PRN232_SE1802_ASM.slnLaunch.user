@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "JobAPI\\JobAPI.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "JobMVC\\JobMVC.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

@@ -1,0 +1,142 @@
+﻿@model JobMVC.APIService.ODataJobResponse
+@{
+    ViewData["Title"] = "Jobs";
+    var searchTerm = ViewBag.SearchTerm as string ?? "";
+    var sortBy = ViewBag.SortBy as string ?? "CreatedAt";
+    var sortOrder = ViewBag.SortOrder as string ?? "desc";
+}
+
+<h1>Jobs</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
+</p>
+
+<div class="border p-3 mb-3">
+    <form asp-action="Index" method="get" class="row g-3 align-items-end">
+        <!-- Search Input -->
+        <div class="col-auto">
+            <label for="searchTerm" class="form-label">Find by name:</label>
+        </div>
+        <div class="col-auto">
+            <input type="text"
+                   name="searchTerm"
+                   id="searchTerm"
+                   class="form-control"
+                   value="@searchTerm"
+                   placeholder="Search by title or company..." />
+        </div>
+
+        <!-- Sort By Dropdown -->
+        <div class="col-auto">
+            <label for="sortBy" class="form-label">Sort by:</label>
+        </div>
+        <div class="col-auto">
+            <select name="sortBy" id="sortBy" class="form-select">
+                <option value="Title" selected="@(sortBy == "Title")">Title</option>
+                <option value="Company" selected="@(sortBy == "Company")">Company</option>
+                <option value="Location" selected="@(sortBy == "Location")">Location</option>
+                <option value="Salary" selected="@(sortBy == "Salary")">Salary</option>
+                <option value="Experience" selected="@(sortBy == "Experience")">Experience</option>
+                <option value="CreatedAt" selected="@(sortBy == "CreatedAt")">Created Date</option>
+            </select>
+        </div>
+
+        <!-- Sort Order Dropdown -->
+        <div class="col-auto">
+            <select name="sortOrder" id="sortOrder" class="form-select">
+                <option value="asc" selected="@(sortOrder == "asc")">↑ Ascending</option>
+                <option value="desc" selected="@(sortOrder == "desc")">↓ Descending</option>
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Apply</button>
+        </div>
+        <div class="col-auto">
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+@if (Model.Jobs.Any())
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Salary</th>
+                <th>Experience</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var job in Model.Jobs)
+            {
+                <tr>
+                    <td>@job.Title</td>
+                    <td>@job.Company</td>
+                    <td>@job.Location</td>
+                    <td>$@job.Salary.ToString("N0")</td>
+                    <td>@job.Experience year(s)</td>
+                    <td>@job.CreatedAt.ToString("MM/dd/yy hh:mm:ss tt")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@job.Id" class="text-primary">Edit</a> |
+                        <a asp-action="Details" asp-route-id="@job.Id" class="text-info">Details</a> |
+                        <a asp-action="Delete" asp-route-id="@job.Id" class="text-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+        <div>
+            @if (Model.HasPreviousPage)
+            {
+                <a asp-action="Index"
+                   asp-route-pageIndex="@(Model.PageIndex - 1)"
+                   asp-route-searchTerm="@searchTerm"
+                   asp-route-sortBy="@sortBy"
+                   asp-route-sortOrder="@sortOrder"
+                   class="btn btn-primary">Previous</a>
+            }
+            else
+            {
+                <button class="btn btn-primary" disabled>Previous</button>
+            }
+        </div>
+        <div>
+            <span class="badge bg-secondary fs-6">Page @Model.PageIndex of @Model.TotalPages (Total: @Model.TotalCount jobs)</span>
+        </div>
+        <div>
+            @if (Model.HasNextPage)
+            {
+                <a asp-action="Index"
+                   asp-route-pageIndex="@(Model.PageIndex + 1)"
+                   asp-route-searchTerm="@searchTerm"
+                   asp-route-sortBy="@sortBy"
+                   asp-route-sortOrder="@sortOrder"
+                   class="btn btn-primary">Next</a>
+            }
+            else
+            {
+                <button class="btn btn-primary" disabled>Next</button>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-3">
+        <strong>No jobs found.</strong>
+        @if (!string.IsNullOrEmpty(searchTerm))
+        {
+            <span>Try searching with different keywords or <a asp-action="Index">view all jobs</a>.</span>
+        }
+    </div>
+}
